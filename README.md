@@ -1,6 +1,6 @@
 # Does SFT Need Every Token? Question-Dependence Token Masking
 
-Supervised fine-tuning (SFT) computes its loss on every token of a reference solution, although a small model already predicts most of them. **Can the loss be restricted to the tokens that depend most on the question?**
+Supervised fine-tuning (SFT) computes its loss on every token of a reference solution, although a small model already predicts most of them. **Is a subset of the tokens enough, and how should it be chosen?**
 
 We score each solution token by *question dependence* (QD): how much the question raises its log-probability under the frozen base model.
 
@@ -8,9 +8,12 @@ We score each solution token by *question dependence* (QD): how much the questio
 s_t = log p0(y_t | question, y_<t) − log p0(y_t | y_<t)
 ```
 
-We train only on the top-scoring tokens and compare with random selection, entropy-based selection and full SFT at the same token budget.
+We train only on the top-scoring tokens and compare with random selection, selection by the entropy of the base model, and full SFT.
 
-**Answer: not with QD.** With 20% of the solution tokens, QD reaches **57.4%** on GSM8K, against 60.7% for random selection, 65.4% for entropy and 66.7% for full SFT. Entropy selection with half of the tokens matches full SFT (66.6%).
+**SFT does not need every token.** Training on the half of the solution tokens with the highest entropy matches full SFT on GSM8K: **66.6%** against 66.7%.
+
+- **QD is not the right filter.** With 20% of the tokens it reaches 57.4%, against 60.7% for random selection and 65.4% for entropy.
+- **QD works better as a weight.** Training on all tokens and doubling the top 20% by QD can score slightly above full SFT: +1.3 points (+1.9 with a longer generation limit) over the two main seeds, and +0.2 (+0.9) over three seeds, which is not significant.
 
 ## Main results
 
@@ -21,6 +24,7 @@ Qwen3.5-0.8B-Base + LoRA, trained on 6,645 GSM8K problems with solutions written
 | – | Base model | 56.6 | – | 84.8 | 35.6 | 17.3 |
 | 100% | Full SFT | 66.7 | 68.3 | 89.7 | 31.7 | 15.8 |
 | 100% | DFT | 49.5 | 61.9 | 71.3 | 21.2 | 11.8 |
+| 100% | Top 20% by QD weighted ×2 | 67.9 | 70.2 | 89.7 | 32.7 | 16.6 |
 | 20% | QD (ours) | 57.4 | 62.2 | 85.0 | 28.3 | 13.2 |
 | 20% | Random | 60.7 | 62.3 | 86.1 | 31.2 | 15.1 |
 | 20% | Entropy | **65.4** | **66.9** | **89.2** | **31.8** | **15.4** |
@@ -29,9 +33,9 @@ Qwen3.5-0.8B-Base + LoRA, trained on 6,645 GSM8K problems with solutions written
 | 50% | Random | 65.4 | 66.3 | 88.1 | 31.4 | 15.1 |
 | 50% | Entropy | **66.6** | **68.5** | **89.4** | 33.1 | **16.2** |
 
-Two diagnostics account for much of the failure: 39% of the tokens QD selects are already predicted with probability above 0.9 (entropy: 0%), and QD-trained models keep re-checking their work, so 26% of their outputs hit the 512-token limit.
+Two diagnostics account for much of QD's failure as a filter: 39% of the tokens QD selects are already predicted with probability above 0.9 (entropy: 0%), and QD-trained models keep re-checking their work, so 26% of their outputs hit the 512-token limit.
 
-Using QD as an extra weight on top of full SFT gives +1.3 points (not significant) and +1.9 at the longer limit, but a third seed did not reproduce the gain. The study covers one small model and one training set.
+Entropy at 50% and the weighted variant were added after the first test results, so these findings are exploratory. The study covers one small model and one training set.
 
 ## Reproduce the tables from the saved outputs
 
