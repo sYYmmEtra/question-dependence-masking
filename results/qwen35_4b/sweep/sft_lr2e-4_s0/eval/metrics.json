@@ -1,0 +1,113 @@
+{
+  "gsm8k_dev": {
+    "n": 500,
+    "samples_per_problem": 1,
+    "mean_gen_tokens": 288.25,
+    "gen_tokens_total": 144125,
+    "format_ok": 0.932,
+    "truncated": 0.07,
+    "seconds": 13.2,
+    "acc": 0.674,
+    "error_split": {
+      "unchecked": 103,
+      "correct": 337,
+      "setup": 27,
+      "truncated": 31,
+      "arithmetic": 2
+    },
+    "engine": "vllm",
+    "model_dir": "$QD_WORK/cache/tmp/qdmask/qwen35_4b/merged/sweep_sft_lr2e-4_s0",
+    "adapter": null,
+    "limit": null,
+    "created": "2026-12-09T21:38:11",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_total_gb": 23.5,
+    "gpu_mem_free_gb_at_start": 2.3
+  },
+  "_load_seconds": 36.1,
+  "_versions": {
+    "torch": "2.14.0",
+    "transformers": "5.22.2",
+    "peft": "0.22.0",
+    "vllm": "0.34.0",
+    "flash-linear-attention": "0.6.0",
+    "causal-conv1d": null,
+    "math-verify": "0.9.0"
+  },
+  "gsm8k_test": {
+    "n": 1319,
+    "samples_per_problem": 1,
+    "mean_gen_tokens": 292.30780894617135,
+    "gen_tokens_total": 385554,
+    "format_ok": 0.9037149355572404,
+    "truncated": 0.09855951478392722,
+    "seconds": 35.6,
+    "acc": 0.6777862016679302,
+    "error_split": {
+      "correct": 894,
+      "unchecked": 229,
+      "setup": 64,
+      "truncated": 127,
+      "arithmetic": 5
+    },
+    "engine": "vllm",
+    "model_dir": "$QD_WORK/cache/tmp/qdmask/qwen35_4b/merged/sweep_sft_lr2e-4_s0",
+    "adapter": null,
+    "limit": null,
+    "created": "2026-12-09T21:38:47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_total_gb": 23.5,
+    "gpu_mem_free_gb_at_start": 2.3
+  },
+  "math500": {
+    "n": 500,
+    "samples_per_problem": 1,
+    "mean_gen_tokens": 715.0,
+    "gen_tokens_total": 357500,
+    "format_ok": 0.594,
+    "truncated": 0.406,
+    "seconds": 28.2,
+    "acc": 0.318,
+    "acc_by_level": {
+      "1": 0.6976744186046512,
+      "2": 0.4888888888888889,
+      "3": 0.3619047619047619,
+      "4": 0.2578125,
+      "5": 0.1044776119402985
+    },
+    "engine": "vllm",
+    "model_dir": "$QD_WORK/cache/tmp/qdmask/qwen35_4b/merged/sweep_sft_lr2e-4_s0",
+    "adapter": null,
+    "limit": null,
+    "created": "2026-12-09T21:39:20",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_total_gb": 23.5,
+    "gpu_mem_free_gb_at_start": 2.3
+  },
+  "smallmath": {
+    "n": 600,
+    "samples_per_problem": 1,
+    "mean_gen_tokens": 871.5083333333333,
+    "gen_tokens_total": 522905,
+    "format_ok": 0.325,
+    "truncated": 0.675,
+    "seconds": 40.0,
+    "acc": 0.14833333333333334,
+    "acc_by_level": {
+      "1": 0.7,
+      "2": 0.16,
+      "3": 0.02,
+      "4": 0.0,
+      "5": 0.01,
+      "6": 0.0
+    },
+    "engine": "vllm",
+    "model_dir": "$QD_WORK/cache/tmp/qdmask/qwen35_4b/merged/sweep_sft_lr2e-4_s0",
+    "adapter": null,
+    "limit": null,
+    "created": "2026-12-09T21:40:01",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_total_gb": 23.5,
+    "gpu_mem_free_gb_at_start": 2.3
+  }
+}

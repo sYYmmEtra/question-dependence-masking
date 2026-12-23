@@ -1,0 +1,14 @@
+{
+  "merged_modules": 150,
+  "shards": [
+    "model.safetensors-00001-of-00001.safetensors"
+  ],
+  "merge_seconds": 1.6,
+  "verify": {
+    "max_abs_diff": 0.6060953140258789,
+    "mean_abs_diff": 0.018492626026272774,
+    "lora_effect_mean_abs": 1.031941533088684
+  },
+  "verify_seconds": 10.3,
+  "created": "2026-12-10T22:06:35"
+}

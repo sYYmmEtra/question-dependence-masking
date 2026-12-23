@@ -1,0 +1,151 @@
+{
+  "cond": "rand10",
+  "label": "Random 10%",
+  "loss": "ce",
+  "select": "random",
+  "rho": 0.1,
+  "mask_definition": null,
+  "seed": 0,
+  "lr": 0.0001,
+  "config_digest": "d093917703d4",
+  "config": {
+    "model": {
+      "name": "Qwen3.5-0.8B-Base",
+      "text_params": [
+        600000000.0,
+        1000000000.0
+      ]
+    },
+    "data": {
+      "dev_size": 500,
+      "split_seed": 2026,
+      "train_solutions": "qwen35_4b"
+    },
+    "mask": {
+      "keep_answer_tail": true,
+      "copy_check_n": 200,
+      "copy_threshold": 0.5
+    },
+    "train": {
+      "epochs": 3,
+      "global_batch": 64,
+      "micro_batch": 4,
+      "lr": null,
+      "warmup_ratio": 0.03,
+      "weight_decay": 0.0,
+      "max_grad_norm": 1.0,
+      "grad_ckpt": false,
+      "log_every": 10,
+      "lora": {
+        "r": 64,
+        "alpha": 128,
+        "dropout": 0.05,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "in_proj_qkv",
+          "in_proj_z",
+          "out_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ]
+      }
+    },
+    "score": {
+      "batch_tokens": 32768,
+      "logit_chunk": 2048
+    },
+    "sweep": {
+      "lrs": [
+        5e-05,
+        0.0001,
+        0.0002,
+        0.0004
+      ],
+      "seed": 0,
+      "eval_tasks": [
+        "gsm8k_dev",
+        "gsm8k_test",
+        "math500",
+        "smallmath"
+      ]
+    },
+    "main": {
+      "seeds": [
+        0,
+        1
+      ],
+      "conditions": [
+        "sft",
+        "dft",
+        "qd20",
+        "qd50",
+        "rand20",
+        "rand50",
+        "qdlow20",
+        "ent20",
+        "qd10",
+        "rand10",
+        "qd80",
+        "rand80"
+      ],
+      "eval_tasks": [
+        "gsm8k_test",
+        "gsm8k_pass8",
+        "math500",
+        "smallmath"
+      ]
+    },
+    "eval": {
+      "max_model_len": 2048,
+      "gsm8k_max_tokens": 512,
+      "math_max_tokens": 1024,
+      "pass_k": 8,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "sample_seed": 1234,
+      "vllm_gpu_util": 0.85,
+      "hf_batch_size": 32
+    }
+  },
+  "n_examples": 6645,
+  "response_tokens": 1768974,
+  "loss_tokens": 208901.0,
+  "loss_token_share": 0.11809161694858149,
+  "steps": 312,
+  "total_steps_planned": 312,
+  "steps_per_epoch": 104,
+  "micro_batch": 4,
+  "warmup_steps": 10,
+  "params_total": 793287488,
+  "params_trainable": 40894464,
+  "tokens_seen": 6724026,
+  "train_seconds": 994.8,
+  "wall_seconds": 1010.0,
+  "tokens_per_s": 6759.173703256936,
+  "peak_mem_gb": 16.11,
+  "score_file_created": null,
+  "model_dir": "$QD_WORK/models/Qwen3.5-0.8B-Base",
+  "finished": "2026-12-10T05:43:58",
+  "partial": false,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_mem_total_gb": 23.5,
+  "gpu_mem_free_gb_at_start": 5.8,
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.22.2",
+    "peft": "0.22.0",
+    "vllm": "0.34.0",
+    "flash-linear-attention": "0.6.0",
+    "causal-conv1d": null,
+    "math-verify": "0.9.0"
+  },
+  "fast_path": {
+    "fla_device": "cuda",
+    "fla_chunk_gated_delta_rule": true,
+    "causal_conv1d": false
+  }
+}

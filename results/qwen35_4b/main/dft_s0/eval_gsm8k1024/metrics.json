@@ -1,0 +1,38 @@
+{
+  "gsm8k_test": {
+    "n": 1319,
+    "samples_per_problem": 1,
+    "mean_gen_tokens": 473.0204700530705,
+    "gen_tokens_total": 623914,
+    "format_ok": 0.0,
+    "truncated": 0.05155420773313116,
+    "max_tokens": 1024,
+    "seconds": 53.3,
+    "acc": 0.6148597422289613,
+    "error_split": {
+      "correct": 811,
+      "setup": 131,
+      "unchecked": 304,
+      "truncated": 60,
+      "arithmetic": 13
+    },
+    "engine": "vllm",
+    "model_dir": "$QD_WORK/cache/tmp/qdmask/qwen35_4b/merged/long_dft_s0",
+    "adapter": null,
+    "limit": null,
+    "created": "2026-12-11T01:14:53",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_total_gb": 23.5,
+    "gpu_mem_free_gb_at_start": 2.5
+  },
+  "_load_seconds": 33.5,
+  "_versions": {
+    "torch": "2.14.0",
+    "transformers": "5.22.2",
+    "peft": "0.22.0",
+    "vllm": "0.34.0",
+    "flash-linear-attention": "0.6.0",
+    "causal-conv1d": null,
+    "math-verify": "0.9.0"
+  }
+}

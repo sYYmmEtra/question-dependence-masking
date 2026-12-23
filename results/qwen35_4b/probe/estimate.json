@@ -1,0 +1,32 @@
+{
+  "measured": {
+    "probe_steps": 30,
+    "tokens_per_s": 6338.660098522168,
+    "peak_mem_gb": 15.66,
+    "tokens_per_step": 21445.8,
+    "total_steps_per_run": 312,
+    "merge_verify_seconds": 13.5,
+    "gsm8k_test_seconds": 31.5,
+    "vllm_load_seconds": 88.5,
+    "base_gsm8k_test_acc": 0.5655799848369977,
+    "fast_path": {
+      "fla_device": "cuda",
+      "fla_chunk_gated_delta_rule": true,
+      "causal_conv1d": false
+    },
+    "gpu": "NVIDIA GeForce RTX 4090"
+  },
+  "hours_per_run": {
+    "train": 0.2932222222222222,
+    "merge_verify": 0.00375,
+    "eval_main": 0.10998333333333334,
+    "eval_dev": 0.027900240080869346
+  },
+  "hours_by_phase": {
+    "sweep": 1.299489849212366,
+    "base": 0.11330024008086935,
+    "main": 5.697377777777778,
+    "reproduce_main": 5.697377777777778
+  },
+  "hours_total": 12.80754564484879
+}

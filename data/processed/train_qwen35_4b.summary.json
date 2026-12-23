@@ -1,0 +1,26 @@
+{
+  "created": "2026-12-09T20:33:41",
+  "tag": "qwen35_4b",
+  "teacher_dir": "$QD_WORK/models/Qwen3.5-4B",
+  "instruction": "Solve the following math problem step by step. Explain your reasoning in plain text (no LaTeX, no Markdown headings). On the last line, write the final answer as \"#### <number>\" with just the number.\n\n{question}",
+  "max_tokens": 512,
+  "retries": 4,
+  "seed": 0,
+  "limit": null,
+  "n_train": 6973,
+  "n_kept": 6645,
+  "kept_greedy": 6232,
+  "kept_sample": 413,
+  "dropped": 328,
+  "greedy_truncated": 409,
+  "coverage": 0.9529614226301448,
+  "student_tokens": {
+    "mean": 265.2112866817156,
+    "median": 250,
+    "p95": 432,
+    "max": 511
+  },
+  "human_tokens_mean": 92.18987523304173,
+  "seconds": 791.0,
+  "sha256": "f4ddf9a7dcdb181b6c4e340d956bc742a436e78525b9c3680c594c0e89695d68"
+}

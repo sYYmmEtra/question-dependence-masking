@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qdmask"
+version = "0.1.0"
+description = "Question-dependence token masking for supervised fine-tuning"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pyyaml"]
+
+[project.optional-dependencies]
+train = ["torch", "transformers>=5.16.1,<5.23", "peft>=0.22", "safetensors", "math-verify[antlr4_13_2]"]
+dev = ["pytest>=8"]
+plots = ["matplotlib>=3.9"]
+
+[tool.setuptools.packages.find]
+include = ["qdmask*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["slow: end-to-end test; needs torch, transformers and the Qwen3.5 tokenizer files (directory in QD_TEST_TOKENIZER)"]
+
+[tool.ruff]
+line-length = 130

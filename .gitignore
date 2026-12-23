@@ -1,0 +1,14 @@
+runs/
+data/*
+!data/splits.json
+!data/processed/
+data/processed/*
+!data/processed/train_qwen35_4b.jsonl
+!data/processed/train_qwen35_4b.summary.json
+env.sh
+.env
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

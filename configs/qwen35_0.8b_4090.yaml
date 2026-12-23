@@ -1,0 +1,58 @@
+# Qwen3.5-0.8B-Base on one RTX 4090 (24 GB), with GSM8K's human-written solutions.
+# Differs from base.yaml only in two memory settings and the evaluation tasks (checked by tests/test_configs.py). Data, masks,
+# learning-rate grid, LoRA, training length and decoding are the same, so 2B and 0.8B results can be compared.
+# Do not change after training has started.
+
+model:
+  name: Qwen3.5-0.8B-Base
+  text_params: [6.0e+8, 1.0e+9]   # parameter range of the language model (about 0.75B), used by check_env.py item 3
+
+data:
+  dev_size: 500          # held out from the GSM8K training set; all tuning uses only this
+  split_seed: 2026
+
+mask:
+  keep_answer_tail: true # "#### answer" and <|im_end|> are in the loss for every condition; selection happens only in the body before it
+  copy_check_n: 200      # training problems used for the copy check
+  copy_threshold: 0.5    # if copied tokens make up at least this share of the QD top 20%, exclude them before selecting
+
+train:
+  epochs: 3
+  global_batch: 64       # problems per step; the last step of an epoch may have fewer
+  micro_batch: 8         # for 24 GB; global_batch is unchanged, so this is equivalent to 16
+  lr: null               # set by the learning-rate sweep (runs/sweep/chosen_lr.json) or by --lr
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  grad_ckpt: false
+  log_every: 10
+  lora:
+    r: 64
+    alpha: 128
+    dropout: 0.05
+    target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+
+score:
+  batch_tokens: 32768    # token limit per scoring batch (passes with and without the question are separate)
+  logit_chunk: 2048      # positions per block of fp32 logits (2048 take about 2 GB); affects memory only
+
+sweep:                   # only full SFT is swept; highest development accuracy wins, ties go to the smaller one
+  lrs: [5.0e-5, 1.0e-4, 2.0e-4, 4.0e-4]
+  seed: 0
+  eval_tasks: [gsm8k_dev, gsm8k_test, math500, smallmath]   # only gsm8k_dev is used to choose; the rest show whether SFT beats the base model
+
+main:
+  seeds: [0, 1]
+  conditions: [sft, dft, qd20, qd50, rand20, rand50, qdlow20]
+  eval_tasks: [gsm8k_test, gsm8k_pass8, math500, smallmath]
+
+eval:
+  max_model_len: 2048
+  gsm8k_max_tokens: 512
+  math_max_tokens: 1024
+  pass_k: 8
+  temperature: 0.7
+  top_p: 0.95
+  sample_seed: 1234
+  vllm_gpu_util: 0.85    # share of GPU memory for vLLM
+  hf_batch_size: 32      # only with --engine hf (without vLLM)

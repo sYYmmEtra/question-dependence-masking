@@ -1,0 +1,18 @@
+# GPU environment (Ubuntu 22.04, Python 3.12). vllm 0.34.0 pins torch 2.14.0; transformers 5.22.2 is within the range vLLM allows.
+vllm==0.34.0
+transformers==5.22.2
+peft==0.22.0
+flash-linear-attention==0.6.0
+math-verify[antlr4_13_2]==0.9.0
+modelscope
+safetensors
+numpy
+pyyaml
+pytest
+
+# CUDA components are pinned to 13.0, the version torch 2.14.0 is built with. vLLM's dependency humming-kernels[cu13] does not limit
+# the nvcc version; unpinned, pip installs 13.5 and flashinfer fails with "CUDA compiler and CUDA toolkit headers are incompatible".
+cuda-toolkit[nvcc,cccl]==13.0.3
+nvidia-nvjitlink==13.0.88.*
+cuda-bindings==13.0.*
+cuda-python==13.0.*

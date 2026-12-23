@@ -1,0 +1,18 @@
+{
+  "definition": "qd",
+  "rule": "C >= 0.5: use qd_nocopy",
+  "C_copy_share_in_top20": 0.3578,
+  "B_copy_share_in_body": 0.2302,
+  "P_top20_in_first_10pct": 0.2937,
+  "P_nocopy_top20_in_first_10pct": 0.2377,
+  "overlap_with_entropy_top20": 0.3812,
+  "overlap_qd_vs_nocopy_top20": 0.6422,
+  "examples_with_too_few_noncopy_tokens": 0,
+  "n_problems": 200,
+  "problem_idx_range": [
+    0,
+    225
+  ],
+  "created": "2026-12-09T22:24:04",
+  "score_file_meta_created": "2026-12-09T22:23:58"
+}
