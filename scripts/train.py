@@ -118,7 +118,7 @@ def main(argv=None) -> None:
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--config", default=None)
     ap.add_argument("--model-dir", default=None)
-    ap.add_argument("--max-steps", type=int, default=None, help="run only this many steps (throughput probe / debugging); does not write DONE DONE")
+    ap.add_argument("--max-steps", type=int, default=None, help="run only this many steps (throughput probe / debugging); does not write DONE")
     ap.add_argument("--limit-train", type=int, default=None, help="use only the first N training problems (debugging)")
     ap.add_argument("--micro-batch", type=int, default=None, help="override micro_batch from the config (if memory is short)")
     args = ap.parse_args(argv)

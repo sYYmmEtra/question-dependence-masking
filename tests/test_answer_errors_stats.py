@@ -39,6 +39,40 @@ def test_math():
     assert answer.math_correct("083", "83") and answer.math_correct("17.0", "17")
 
 
+
+@pytest.mark.parametrize(
+    "pred,gold",
+    [
+        ("(5,∞)", "(5,\\infty)"),
+        ("(3, pi/2)", "\\left( 3, \\frac{\\pi}{2} \\right)"),
+        ("137 1/2", "137 \\frac{1}{2}"),
+        ("-pi/6", "-\\frac{\\pi}{6}"),
+        ("(-∞, 2) ∪ (3, ∞)", "(-\\infty, 2) \\cup (3, \\infty)"),
+        ("3√13", "3\\sqrt{13}"),
+        ("(-sqrt(3), sqrt(3))", "(-\\sqrt{3}, \\sqrt{3})"),
+        ("288pi", "288 \\pi"),
+        ("cotx", "\\cot x"),
+        ("(16/49, 48/49, 24/49)", "\\begin{pmatrix} 16/49 \\\\ 48/49 \\\\ 24/49 \\end{pmatrix}"),
+    ],
+)
+def test_math_accepts_plain_text_notation(pred, gold):
+    pytest.importorskip("math_verify")
+    assert answer.math_correct(pred, gold)
+
+
+@pytest.mark.parametrize(
+    "pred,gold",
+    [
+        ("50\\pi", "50"), ("50/π", "50"), ("60π", "60"), ("18*sqrt(3)/5", "18"), ("-7u + 14", "14"), ("0, 2", "2"),
+        ("-5, -4", "-4"), ("40490188", "40490189"), ("(-∞, 2] ∪ [3, ∞)", "(-\\infty, 2) \\cup (3, \\infty)"),
+        ("(3/5, 8/3)", "\\left(\\frac{3}{5},\\frac{8}{3}\\right]"), ("11+9a/20", "\\frac{11+9a}{20}"), ("53", "\\sqrt{53}"),
+        ("(16/49, 48/49, 23/49)", "\\begin{pmatrix} 16/49 \\\\ 48/49 \\\\ 24/49 \\end{pmatrix}"),
+    ],
+)
+def test_math_rejects_answers_that_only_share_a_number(pred, gold):
+    assert not answer.math_correct(pred, gold)
+
+
 def test_find_equations():
     eqs = errors.find_equations("Natalia sold 48/2 = 24 clips in May. Then 48+24 = 72 clips. She has 3 apples = nothing")
     assert eqs == [("48/2", "24"), ("48+24", "72")]

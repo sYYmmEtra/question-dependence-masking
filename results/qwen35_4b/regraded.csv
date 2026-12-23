@@ -1,0 +1,247 @@
+run,task,idx,gold,pred,before,after
+base,smallmath,425,50,50\pi,True,False
+main/ent10_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent10_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent10_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent10_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent10_s1,math500,228,288 \pi,288pi,False,True
+main/ent10_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent20_s0,math500,74,\cot x,cotx,False,True
+main/ent20_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent20_s0,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/ent20_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/ent20_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent20_s1,math500,312,"(5,\infty)","(5, ∞)",False,True
+main/ent20_s1,math500,440,14,-7u + 14,True,False
+main/ent20_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/ent50_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50_s0,math500,53,-\frac{\pi}{6},-1/6*pi,False,True
+main/ent50_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent50_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent50_s1,smallmath,425,50,50/pi,True,False
+main/ent50entw_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50entw_s0,math500,74,\cot x,cotx,False,True
+main/ent50entw_s0,math500,228,288 \pi,288pi,False,True
+main/ent50entw_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/ent50entw_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/ent50entw_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","3, pi/2",False,True
+main/ent50entw_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent50entw_s1,math500,228,288 \pi,288pi,False,True
+main/ent50entw_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent50entw_s1,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/ent50entw_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/ent50qdw_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50qdw_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent50qdw_s0,math500,313,12\pi,12pi,False,True
+main/ent50qdw_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50qdw_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/ent50qdw_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/ent50qdw_s1,math500,356,"(-\sqrt{3}, \sqrt{3})","(-3^(1/2), sqrt(3))",False,True
+main/ent50randw_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50randw_s0,math500,17,\pi,pi,False,True
+main/ent50randw_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/ent50randw_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/ent50randw_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/entqd20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3,pi/2)",False,True
+main/entqd20_s0,math500,8,3\sqrt{13},3√13,False,True
+main/entqd20_s0,math500,31,11\sqrt2,11√2,False,True
+main/entqd20_s0,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/entqd20_s0,math500,312,"(5,\infty)","(5, ∞)",False,True
+main/entqd20_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/entqd20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","3, pi/2",False,True
+main/entqd20_s1,math500,8,3\sqrt{13},3√13,False,True
+main/entqd20_s1,math500,31,11\sqrt2,11√2,False,True
+main/entqd20_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/entqd20_s1,math500,418,2\sqrt{5},2√5,False,True
+main/entqd20_s1,smallmath,425,50,50/π,True,False
+main/entw20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/entw20_s0,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/entw20_s0,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/entw20_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/entw20_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/entw20_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/entw20_s1,math500,313,12\pi,12pi,False,True
+main/entw20_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/entw20_s2,math500,228,288 \pi,288pi,False,True
+main/entw20_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/entw20_s2,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/entw20_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qd10_s0,math500,8,3\sqrt{13},3√13,False,True
+main/qd10_s0,math500,31,11\sqrt2,11√2,False,True
+main/qd10_s0,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/qd10_s0,math500,146,\frac{\sqrt{3}}{3},3/√27,False,True
+main/qd10_s1,math500,8,3\sqrt{13},3√13,False,True
+main/qd10_s1,math500,31,11\sqrt2,11√2,False,True
+main/qd10_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd10_s1,math500,418,2\sqrt{5},2√5,False,True
+main/qd20_s0,math500,8,3\sqrt{13},3√13,False,True
+main/qd20_s0,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/qd20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3,pi/2)",False,True
+main/qd20_s1,math500,8,3\sqrt{13},3√13,False,True
+main/qd20_s1,math500,31,11\sqrt2,11√2,False,True
+main/qd20_s1,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/qd20_s1,math500,238,-4,"-5, -4",True,False
+main/qd20_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd20_s1,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/qd50_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qd50_s0,math500,8,3\sqrt{13},3√13,False,True
+main/qd50_s0,math500,31,11\sqrt2,11√2,False,True
+main/qd50_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd50_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qd50_s1,math500,8,3\sqrt{13},3√13,False,True
+main/qd50_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd50_s1,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/qd50_s1,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qd50_s2,math500,8,3\sqrt{13},3√13,False,True
+main/qd50_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd50_s2,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/qd80_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qd80_s0,math500,8,3\sqrt{13},3√13,False,True
+main/qd80_s0,math500,31,11\sqrt2,11√2,False,True
+main/qd80_s0,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/qd80_s0,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qd80_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd80_s0,math500,313,12\pi,12pi,False,True
+main/qd80_s0,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/qd80_s1,math500,8,3\sqrt{13},3√13,False,True
+main/qd80_s1,math500,31,11\sqrt2,11√2,False,True
+main/qd80_s1,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+main/qd80_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qd80_s1,smallmath,425,50,50/π,True,False
+main/qd80_s2,math500,0,"\left( 3, \frac{\pi}{2} \right)","3, pi/2",False,True
+main/qd80_s2,math500,8,3\sqrt{13},3√13,False,True
+main/qd80_s2,math500,31,11\sqrt2,11√2,False,True
+main/qd80_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdhard20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","3,pi/2",False,True
+main/qdhard20_s0,math500,8,3\sqrt{13},3√13,False,True
+main/qdhard20_s0,math500,31,11\sqrt2,11√2,False,True
+main/qdhard20_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/qdhard20_s0,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qdhard20_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdhard20_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qdhard20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3,pi/2)",False,True
+main/qdhard20_s1,math500,8,3\sqrt{13},3√13,False,True
+main/qdhard20_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdhard20_s1,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/qdkl20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdkl20_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdkl20_s0,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/qdkl20_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qdkl20_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdkl20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdkl20_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/qdkl20_s1,math500,74,\cot x,cotx,False,True
+main/qdkl20_s1,math500,312,"(5,\infty)","(5, ∞)",False,True
+main/qdlow20_s0,smallmath,74,60,60π,True,False
+main/qdw20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdw20_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/qdw20_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qdw20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdw20_s1,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qdw20_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdw20_s2,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdw20_s2,math500,228,288 \pi,288pi,False,True
+main/qdw20_s2,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qdw20_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdw20_s2,math500,313,12\pi,12pi,False,True
+main/qdw20_s2,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qdw20_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdw30_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdw30_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/qdw30_s0,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qdw30_s0,math500,313,12\pi,12pi,False,True
+main/qdw30_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/qdw30_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdw30_s0,smallmath,516,40490189,40490188,True,False
+main/qdw30_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/qdw30_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdw50_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/qdw50_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/qdw50_s0,math500,307,"(-\infty, 0]","(-∞, 0]",False,True
+main/qdw50_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/qdw50_s1,math500,312,"(5,\infty)","(5, ∞)",False,True
+main/qdw50_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/rand10_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand10_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/rand10_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand10_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand10_s1,math500,228,288 \pi,288pi,False,True
+main/rand10_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand10_s1,math500,313,12\pi,12pi,False,True
+main/rand10_s1,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/rand10_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/rand20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand20_s0,math500,8,3\sqrt{13},3√13,False,True
+main/rand20_s0,math500,31,11\sqrt2,11√2,False,True
+main/rand20_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand20_s0,smallmath,260,18,18*sqrt(3)/5,True,False
+main/rand20_s0,smallmath,425,50,50\pi^2,True,False
+main/rand20_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/rand20_s1,math500,228,288 \pi,288pi,False,True
+main/rand20_s1,math500,312,"(5,\infty)","(5, ∞)",False,True
+main/rand20_s1,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/rand50_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand50_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/rand50_s0,math500,215,2,"0, 2",True,False
+main/rand50_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand50_s0,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/rand50_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/rand50_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand50_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/rand50_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand50_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/rand50_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/rand80_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand80_s0,math500,228,288 \pi,288pi,False,True
+main/rand80_s0,math500,472,137 \frac{1}{2},137 and 1/2,False,True
+main/rand80_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/rand80_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/rand80_s1,smallmath,425,50,50/pi,True,False
+main/rand80_s2,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/rand80_s2,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+main/rand80_s2,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/rand80_s2,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/rand80_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/randw20_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/randw20_s0,math500,74,\cot x,cot(x),False,True
+main/randw20_s0,math500,420,\begin{pmatrix} 16/49 \\ 48/49 \\ 24/49 \end{pmatrix},"(16/49, 48/49, 24/49)",False,True
+main/randw20_s0,math500,472,137 \frac{1}{2},137 and 1/2,False,True
+main/randw20_s1,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/randw20_s1,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/randw20_s1,math500,243,3,"1, 2, 3",True,False
+main/randw20_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/randw20_s1,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/randw20_s1,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/randw20_s2,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/randw20_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/randw20_s2,math500,313,12\pi,12pi,False,True
+main/randw20_s2,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/randw20_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+main/sft_s0,math500,74,\cot x,cotx,False,True
+main/sft_s0,math500,228,288 \pi,288pi,False,True
+main/sft_s0,math500,313,12\pi,12pi,False,True
+main/sft_s0,math500,472,137 \frac{1}{2},137 and 1/2,False,True
+main/sft_s0,smallmath,516,40490189,40490191,True,False
+main/sft_s1,math500,312,"(5,\infty)","(5,∞)",False,True
+main/sft_s2,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+main/sft_s2,math500,53,-\frac{\pi}{6},-pi/6,False,True
+main/sft_s2,math500,74,\cot x,cotx,False,True
+main/sft_s2,math500,312,"(5,\infty)","(5,∞)",False,True
+main/sft_s2,math500,435,"(-\infty, 2) \cup (3, \infty)","(-∞, 2) ∪ (3, ∞)",False,True
+main/sft_s2,math500,472,137 \frac{1}{2},137 1/2,False,True
+sweep/sft_lr1e-4_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+sweep/sft_lr1e-4_s0,math500,228,288 \pi,288pi,False,True
+sweep/sft_lr1e-4_s0,math500,313,12\pi,12pi,False,True
+sweep/sft_lr1e-4_s0,math500,356,"(-\sqrt{3}, \sqrt{3})","(-sqrt(3), sqrt(3))",False,True
+sweep/sft_lr1e-4_s0,math500,472,137 \frac{1}{2},137 1/2,False,True
+sweep/sft_lr2e-4_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+sweep/sft_lr4e-4_s0,math500,0,"\left( 3, \frac{\pi}{2} \right)","(3, pi/2)",False,True
+sweep/sft_lr4e-4_s0,math500,53,-\frac{\pi}{6},-pi/6,False,True
+sweep/sft_lr4e-4_s0,math500,73,\frac{3\sqrt{3}}{4},3√3/4,False,True
+sweep/sft_lr4e-4_s0,math500,312,"(5,\infty)","(5,∞)",False,True
+sweep/sft_lr4e-4_s0,math500,440,14,5u + 14,True,False
+sweep/sft_lr4e-4_s0,math500,489,15,15-p,True,False
+sweep/sft_lr5e-5_s0,math500,228,288 \pi,288pi,False,True
+sweep/sft_lr5e-5_s0,math500,238,-4,"-2, -4",True,False
+sweep/sft_lr5e-5_s0,math500,472,137 \frac{1}{2},137 1/2,False,True

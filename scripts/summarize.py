@@ -102,7 +102,7 @@ def fmt(x, pct=True, digits=1):
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", default=None,
-                    help="summarise only these seeds (comma-separated) into summary_s<seeds>.md / .json; default: all seeds on disk, into summary.md summary.md")
+                    help="summarise only these seeds (comma-separated) into summary_s<seeds>.md / .json; default: all seeds on disk, into summary.md")
     args = ap.parse_args(argv)
     cfg = load_config()
     R = runs_dir()

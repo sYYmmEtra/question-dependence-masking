@@ -18,16 +18,16 @@ Qwen3.5-0.8B-Base + LoRA, trained on 6,645 GSM8K problems with solutions written
 
 | Tokens kept | Method | GSM8K (512) | GSM8K (1,024) | pass@8 | MATH-500 | SmallMath |
 |---|---|---:|---:|---:|---:|---:|
-| – | Base model | 56.6 | – | 84.8 | 35.6 | 17.5 |
-| 100% | Full SFT | 66.7 | 68.3 | 89.7 | 31.2 | 15.8 |
+| – | Base model | 56.6 | – | 84.8 | 35.6 | 17.3 |
+| 100% | Full SFT | 66.7 | 68.3 | 89.7 | 31.7 | 15.8 |
 | 100% | DFT | 49.5 | 61.9 | 71.3 | 21.2 | 11.8 |
-| 20% | QD (ours) | 57.4 | 62.2 | 85.0 | 27.6 | 13.2 |
-| 20% | Random | 60.7 | 62.3 | 86.1 | 30.4 | 15.2 |
-| 20% | Entropy | **65.4** | **66.9** | **89.2** | **31.1** | **15.4** |
+| 20% | QD (ours) | 57.4 | 62.2 | 85.0 | 28.3 | 13.2 |
+| 20% | Random | 60.7 | 62.3 | 86.1 | 31.2 | 15.1 |
+| 20% | Entropy | **65.4** | **66.9** | **89.2** | **31.8** | **15.4** |
 | 20% | Reverse QD | 3.6 | 3.6 | 16.6 | 6.7 | 3.3 |
-| 50% | QD (ours) | 64.4 | 67.9 | 87.9 | **33.1** | 14.4 |
-| 50% | Random | 65.4 | 66.3 | 88.1 | 30.6 | 15.1 |
-| 50% | Entropy | **66.6** | **68.5** | **89.4** | 32.7 | **16.2** |
+| 50% | QD (ours) | 64.4 | 67.9 | 87.9 | **34.0** | 14.4 |
+| 50% | Random | 65.4 | 66.3 | 88.1 | 31.4 | 15.1 |
+| 50% | Entropy | **66.6** | **68.5** | **89.4** | 33.1 | **16.2** |
 
 Two diagnostics account for much of the failure: 39% of the tokens QD selects are already predicted with probability above 0.9 (entropy: 0%), and QD-trained models keep re-checking their work, so 26% of their outputs hit the 512-token limit.
 
@@ -69,6 +69,7 @@ The steps, each of which reads its settings from `configs/qwen35_0.8b_4090_teach
 | `copy_check.py` | a rule fixed before training: exclude copied tokens from QD if they dominate its top 20% (they did not) |
 | `run_matrix.py` | base model, learning-rate sweep, training + merging + evaluation of every condition, 1,024-token re-evaluation |
 | `summarize.py`, `report_stats.py`, `report_figures.py` | tables, tests and figures |
+| `regrade.py` | grade the saved MATH-500 and SmallMath answers again after a change to the grader |
 | `diagnose_tokens.py` | which tokens each rule selects |
 
 ## Repository
@@ -89,6 +90,8 @@ In `results/qwen35_4b/main/<condition>_s<seed>/`:
 - `eval/*.jsonl.gz`: output, extracted answer and grade for every problem. The sampled outputs for pass@8 are stored without their text to save space.
 - `eval_gsm8k1024/`: GSM8K with the 1,024-token limit.
 - `train_log.jsonl`, `run.json`: training log, settings, library versions, time.
+
+On 23 December 2026 we fixed two faults in the MATH-500 and SmallMath grader and regraded the saved outputs: it missed correct answers in plain-text notation such as `(5,∞)`, and accepted some wrong ones such as `50\pi` for 50. `results/qwen35_4b/regraded.csv` lists all 246 changed grades. MATH-500 rose by up to 1.2 points for the trained models, SmallMath fell by at most 0.2, and no GSM8K grade changed. Our poster uses the earlier numbers.
 
 `results/qwen35_4b/summary_s01.md` is the full table for seeds 0 and 1, and `summary.md` also includes the third seed. `results/round1.md` summarises the first round with human-written solutions. LoRA weights are not included.
 
