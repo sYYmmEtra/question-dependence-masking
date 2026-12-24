@@ -8,9 +8,9 @@ We score each solution token by *question dependence* (QD): how much the questio
 s_t = log p0(y_t | question, y_<t) − log p0(y_t | y_<t)
 ```
 
-We train only on the top-scoring tokens and compare with random selection, selection by the entropy of the base model, and full SFT.
+We train only on the top-scoring tokens and compare with random selection, selection by the entropy of the base model, and full SFT. The same score was used before us, as a soft loss weight, by [CIG-SFT](https://arxiv.org/abs/2610.12995) (October 2026), which we found after our experiments.
 
-**SFT does not need every token.** Training on the half of the solution tokens with the highest entropy matches full SFT on GSM8K: **66.6%** against 66.7%.
+**SFT does not need every token.** Training on the half of the solution tokens with the highest entropy matches full SFT on GSM8K: **66.6%** against 66.7%. The fewer tokens are kept, the more the choice matters: entropy is ahead of random selection by 5.3 points at 10%, 4.7 at 20% and 1.1 at 50% (the last is not significant).
 
 - **QD is not the right filter.** With 20% of the tokens it reaches 57.4%, against 60.7% for random selection and 65.4% for entropy.
 - **QD works better as a weight.** Training on all tokens and doubling the top 20% by QD can score slightly above full SFT: +1.3 points (+1.9 with a longer generation limit) over the two main seeds, and +0.2 (+0.9) over three seeds, which is not significant.
@@ -37,6 +37,55 @@ Two diagnostics account for much of QD's failure as a filter: 39% of the tokens 
 
 Entropy at 50% and the weighted variant were added after the first test results, so these findings are exploratory. The study covers one small model and one training set.
 
+## What we changed in the trainer
+
+[`baseline/train_sft.py`](baseline/train_sft.py) is a plain LoRA SFT trainer, [`scripts/train.py`](scripts/train.py) is ours, and [`baseline/train.diff`](baseline/train.diff) is the full diff (85 lines added, 20 removed, including logging). The core of it:
+
+```diff
+ def build_examples(...):                       # once, before training
+         e = enc.encode(r["question"], r["solution"])
+-        out.append({"idx": r["idx"], "ids": e.prompt_q + e.resp, "P": len(e.prompt_q), "R": len(e.resp)})
++        tail = masks.tail_flags(e.text, e.offsets) if keep_tail else np.zeros(len(e.resp), dtype=bool)
++        s = {"qd": sc.get("s"), "ent": sc.get("ent_q"), "kl": sc.get("kl")}[cond.score]
++        m = masks.loss_mask(cond.select, cond.rho, tail=tail, scores=s, copy=copy, rng=rng, allow=allow)
++        w = m.astype(np.float32)
++        if cond.weight is not None:  # soft weighting: train on everything, up-weight the selected body tokens
++            w = np.ones(len(m), dtype=np.float32)
++            w[m & ~tail] = cond.weight
++        out.append({"idx": r["idx"], "ids": e.prompt_q + e.resp, "P": len(e.prompt_q), "R": len(e.resp), "w": w})
+
+ for each training step:
+-            denom = float(sum(e["R"] for e in batch))
++            denom = float(sum(e["w"].sum() for e in batch))
+-                loss = -lp.sum() / denom
++                loss = objective(lp, w, cond.loss, denom)      # sum(w * -log p) / sum(w)
+```
+
+The new code it calls is in `qdmask/masks.py` (selection), `qdmask/conditions.py` (the 25 conditions), `objective()` in `qdmask/losses.py`, and `scripts/score_tokens.py` (the scores).
+
+We extracted the baseline from our trainer after the experiments. The full SFT results come from `scripts/train.py --cond sft`; `tests/test_baseline.py` checks on a tiny model that both give identical losses and LoRA weights.
+
+## Training curves, response length and cost
+
+[`figures/training.pdf`](figures/training.pdf) shows loss and entropy against training steps. `python scripts/report_training.py` prints the numbers behind it, with response lengths and cost:
+
+| Tokens kept | Method | Loss, tokens trained on | Loss, tokens left out | Entropy | Response length, GSM8K | GPU min per point gained | Peak GiB per point gained |
+|---|---|---:|---:|---:|---:|---:|---:|
+| – | Before training | – | – | – | 245 | – | – |
+| 100% | Full SFT | 0.45 → 0.15 | – | 0.44 → 0.17 | 287 | 1.6 | 1.6 |
+| 100% | DFT | 0.79 → 0.87 | – | 0.24 → 0.04 | 415 | – | – |
+| 100% | Top 20% by QD weighted ×2 | 0.45 → 0.16 | – | 0.44 → 0.17 | 292 | 1.5 | 1.4 |
+| 20% | QD (ours) | 0.66 → 0.06 | **0.52 → 0.90** | 0.44 → 0.12 | 339 | 19.1 | 18.5 |
+| 20% | Random | 0.51 → 0.05 | 0.47 → 0.47 | 0.47 → 0.12 | 291 | 4.1 | 3.9 |
+| 20% | Entropy | 1.25 → 0.30 | 0.24 → 0.21 | 0.44 → 0.13 | 288 | 1.9 | 1.8 |
+| 50% | QD (ours) | 0.44 → 0.07 | 0.59 → 0.81 | 0.39 → 0.11 | 305 | 2.1 | 2.1 |
+| 50% | Random | 0.47 → 0.11 | 0.45 → 0.36 | 0.45 → 0.14 | 289 | 1.9 | 1.8 |
+| 50% | Entropy | 0.83 → 0.26 | 0.05 → 0.04 | 0.44 → 0.16 | 289 | 1.7 | 1.6 |
+
+Loss and entropy: steps 1–10 → steps 301–310, on the training batches. Response length: generated tokens with the 512-token limit; it was measured before and after training only, not at checkpoints in between. Cost: one run takes 16–18 GPU minutes and 16 GiB in every condition, divided by the GSM8K points gained over the base model at 512 tokens. DFT ends below the base model.
+
+QD learns the tokens it selects, but the model gets worse at the ones it leaves out.
+
 ## Reproduce the tables from the saved outputs
 
 No GPU or download needed; takes about 10 seconds.
@@ -46,11 +95,11 @@ pip install numpy pyyaml
 python scripts/report_stats.py
 ```
 
-This recomputes every accuracy, truncation rate and paired test from the per-problem outputs in `results/`, and checks them against the numbers printed in the report. To redraw the figures: `pip install matplotlib`, then `python scripts/report_figures.py`.
+This recomputes every accuracy, truncation rate and paired test from the per-problem outputs in `results/`, and checks them against the numbers printed in the report. `python scripts/report_training.py` prints the loss, entropy, response lengths and cost. To redraw the figures: `pip install matplotlib`, then `python scripts/report_figures.py`.
 
 ## Run the experiments from scratch
 
-One 24 GB GPU (we used an RTX 4090), Ubuntu 22.04, Python 3.12, a driver that supports CUDA 13.0. All runs together took 26.5 GPU hours; one training run takes about 17 minutes.
+One 24 GB GPU (we used an RTX 4090), Ubuntu 22.04, Python 3.12, a driver that supports CUDA 13.0. All runs together took 26.5 GPU hours (seeds 0, 1 and 2, the learning-rate sweep and all evaluations); one training run takes about 17 minutes.
 
 ```bash
 pip install -r requirements-server.txt pyarrow
@@ -72,7 +121,7 @@ The steps, each of which reads its settings from `configs/qwen35_0.8b_4090_teach
 | `score_tokens.py`, `score_kl.py` | QD, entropy and position-level QD of every solution token |
 | `copy_check.py` | a rule fixed before training: exclude copied tokens from QD if they dominate its top 20% (they did not) |
 | `run_matrix.py` | base model, learning-rate sweep, training + merging + evaluation of every condition, 1,024-token re-evaluation |
-| `summarize.py`, `report_stats.py`, `report_figures.py` | tables, tests and figures |
+| `summarize.py`, `report_stats.py`, `report_training.py`, `report_figures.py` | tables, tests, training curves, cost and figures |
 | `regrade.py` | grade the saved MATH-500 and SmallMath answers again after a change to the grader |
 | `diagnose_tokens.py` | which tokens each rule selects |
 
@@ -81,6 +130,7 @@ The steps, each of which reads its settings from `configs/qwen35_0.8b_4090_teach
 ```
 qdmask/        library: data, masks, conditions, losses, LoRA merging, grading, statistics
 scripts/       the steps above
+baseline/      plain SFT trainer and its diff to scripts/train.py
 configs/       settings; every run stores a digest of its config
 tests/         unit tests and an end-to-end test with a tiny random model
 data/          frozen split and the teacher-written training solutions

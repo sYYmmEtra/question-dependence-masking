@@ -96,7 +96,7 @@ def long_eval(R: Path, names, seeds) -> dict:
 def fmt(x, pct=True, digits=1):
     if x is None:
         return "–"
-    return f"{100 * x:.{digits}f}" if pct else f"{x:.{digits}f}"
+    return stats.half_up(100 * x if pct else x, digits)
 
 
 def main(argv=None) -> None:

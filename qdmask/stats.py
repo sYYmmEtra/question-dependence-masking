@@ -2,7 +2,13 @@
 from __future__ import annotations
 
 from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from math import comb
+
+
+def half_up(x: float, digits: int = 1) -> str:
+    """Round halves up, as in the report. f"{x:.1f}" follows the binary value instead: 3.25 -> 3.2 but 14.25 -> 14.2 or 14.3."""
+    return str(Decimal(repr(round(float(x), 9))).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
 
 
 def mcnemar_exact(a_right: list[bool], b_right: list[bool]) -> dict:

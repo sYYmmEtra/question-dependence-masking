@@ -133,3 +133,10 @@ def test_pass_at_k_and_majority():
     assert stats.pass_at_k(8, 2, 1) == pytest.approx(0.25)
     assert stats.majority(["3", "4", "3", None]) == "3"
     assert stats.majority([None, None]) is None
+
+
+def test_half_up():
+    from qdmask.stats import half_up
+
+    assert [half_up(x) for x in (3.25, 14.249999999999998, 15.25, 66.94, 0.0)] == ["3.3", "14.3", "15.3", "66.9", "0.0"]
+    assert half_up(51.5, 0) == "52"

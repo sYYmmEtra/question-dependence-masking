@@ -1,0 +1,218 @@
+diff --git a/baseline/train_sft.py b/scripts/train.py
+index a94ad34..3bfb3fe 100644
+--- a/baseline/train_sft.py
++++ b/scripts/train.py
+@@ -1,11 +1,15 @@
+ #!/usr/bin/env python
+-"""Plain LoRA SFT: the baseline trainer, without token selection or weighting.
++"""Train one LoRA SFT condition. Conditions differ only in which response tokens enter the loss and with what weight.
+ 
+-    python baseline/train_sft.py --seed 0 --lr 1e-4 --out runs/baseline/sft_s0
++    python scripts/train.py --cond qd20 --seed 0 --out runs/main/qd20_s0
++    python scripts/train.py --cond sft --seed 0 --lr 1e-4 --out runs/sweep/sft_lr1e-4_s0
++    python scripts/train.py --cond sft --seed 0 --lr 2e-4 --max-steps 30 --out runs/probe/train   # throughput probe
+ 
+-This is scripts/train.py with the masking removed, so that the two files can be compared (baseline/train.diff).
+-The full SFT results of the report come from `scripts/train.py --cond sft`; tests/test_baseline.py checks that both
+-scripts give the same losses and the same LoRA weights.
++Output (--out directory):
++    adapter/          LoRA weights (peft format)
++    train_log.jsonl   one line every log_every steps: loss, cross-entropy of selected / unselected tokens, entropy, throughput, memory
++    run.json          settings, token counts, time, GPU, versions
++    DONE              written last; training is complete only if it exists
+ """
+ from __future__ import annotations
+ 
+@@ -20,16 +24,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ import numpy as np  # noqa: E402
+ import torch  # noqa: E402
+ 
+-from qdmask import runinfo  # noqa: E402
++from qdmask import conditions, masks, runinfo  # noqa: E402
+ from qdmask import data as qdata  # noqa: E402
+ from qdmask.batching import pad_right  # noqa: E402
+ from qdmask.config import activate_config, config_digest  # noqa: E402
+-from qdmask.losses import response_logprobs, response_positions  # noqa: E402
++from qdmask.losses import objective, response_logprobs, response_positions  # noqa: E402
+ from qdmask.modeling import (  # noqa: E402
+     add_lora, backbone, count_params, device_and_dtype, fast_path_status, head_weight_fp32, load_lm, load_tokenizer,
+ )
+ from qdmask.paths import model_dir as get_model_dir  # noqa: E402
+-from qdmask.paths import runs_dir  # noqa: E402
++from qdmask.paths import runs_dir, scores_dir  # noqa: E402
++from qdmask.scores import ScoreFile  # noqa: E402
+ 
+ 
+ def resolve_lr(args, cfg) -> float:
+@@ -43,11 +48,56 @@ def resolve_lr(args, cfg) -> float:
+     return float(chosen["lr"])
+ 
+ 
+-def build_examples(enc, recs):
++def mask_definition(cond) -> str | None:
++    """Which QD definition to use, decided by the copy check. Only for conditions that select or weight by QD; others return None."""
++    if not ((cond.needs_scores and cond.score == "qd") or cond.boost == "qd"):
++        return None
++    d = runinfo.read_json(scores_dir() / "copy_check.json")
++    if d is None:
++        raise SystemExit("No copy-check decision yet: run scripts/copy_check.py first")
++    return d["definition"]
++
++
++def build_examples(enc, recs, cond, sf, definition, seed, keep_tail):
+     out = []
+     for r in recs:
+         e = enc.encode(r["question"], r["solution"])
+-        out.append({"idx": r["idx"], "ids": e.prompt_q + e.resp, "P": len(e.prompt_q), "R": len(e.resp)})
++        tail = masks.tail_flags(e.text, e.offsets) if keep_tail else np.zeros(len(e.resp), dtype=bool)
++        s = copy = rng = allow = None
++        if cond.needs_scores:
++            sc = sf.get(r["idx"])
++            if list(sc["resp_ids"]) != e.resp:
++                raise SystemExit(f"Tokens of problem {r['idx']} do not match the score file: tokenisation or template changed, score again")
++            if cond.score == "kl" and "kl" not in sc:
++                raise SystemExit("No position-level QD scores: run scripts/score_kl.py first")
++            # The entropy and KL conditions select by their own scores and do not exclude copied tokens
++            s = {"qd": sc.get("s"), "ent": sc.get("ent_q"), "kl": sc.get("kl")}[cond.score]
++            if definition == "qd_nocopy" and cond.score == "qd":
++                copy = masks.copy_flags(r["question"], e.text, e.offsets)
++            if cond.within == "unknown":
++                allow = np.exp(sc["logp_q"].astype(np.float64)) < conditions.UNKNOWN_P
++            elif cond.within == "ent40":
++                allow = masks.select(sc["ent_q"], ~tail, ~tail, 0.4, "top")
++            elif cond.within is not None:
++                raise SystemExit(f"Unknown within={cond.within}")
++        if cond.select == "random":
++            rng = np.random.default_rng([seed, r["idx"]])  # the random mask is fixed for the whole run, like the QD mask
++        m = masks.loss_mask(cond.select, cond.rho, tail=tail, scores=s, copy=copy, rng=rng, allow=allow)
++        w = m.astype(np.float32)
++        if cond.weight is not None:  # soft weighting: train on everything, up-weight the selected body tokens
++            w = np.ones(len(m), dtype=np.float32)
++            w[m & ~tail] = cond.weight
++        if cond.boost is not None:  # weight part of the hard mask: the count follows the body tokens in the mask; the answer tail keeps weight 1
++            kept = m & ~tail
++            eligible = kept
++            if cond.boost == "qd" and definition == "qd_nocopy":
++                eligible = kept & ~masks.copy_flags(r["question"], e.text, e.offsets)
++            if cond.boost == "random":
++                b = masks.select(None, kept, eligible, cond.boost_rho, "random", np.random.default_rng([seed, r["idx"], 1]))
++            else:
++                b = masks.select({"qd": sc["s"], "ent": sc["ent_q"]}[cond.boost], kept, eligible, cond.boost_rho, "top")
++            w[b] = cond.boost_weight
++        out.append({"idx": r["idx"], "ids": e.prompt_q + e.resp, "P": len(e.prompt_q), "R": len(e.resp), "w": w})
+     return out
+ 
+ 
+@@ -62,6 +112,7 @@ def lr_lambda(warmup: int, total: int):
+ 
+ def main(argv=None) -> None:
+     ap = argparse.ArgumentParser()
++    ap.add_argument("--cond", required=True, choices=list(conditions.CONDITIONS))
+     ap.add_argument("--seed", type=int, required=True)
+     ap.add_argument("--out", type=Path, required=True)
+     ap.add_argument("--lr", type=float, default=None)
+@@ -74,7 +125,9 @@ def main(argv=None) -> None:
+ 
+     cfg = activate_config(args.config)
+     tcfg = cfg["train"]
++    cond = conditions.get(args.cond)
+     lr = resolve_lr(args, cfg)
++    definition = mask_definition(cond)
+     out = args.out
+     if (out / "DONE").exists():
+         print(f"[train] {out} is complete, skipping")
+@@ -91,10 +144,13 @@ def main(argv=None) -> None:
+     recs = sorted(qdata.load_train(cfg), key=lambda r: r["idx"])  # the teacher's solutions if data.train_solutions is set
+     if args.limit_train:
+         recs = recs[: args.limit_train]
+-    examples = build_examples(enc, recs)
++    sf = ScoreFile() if cond.needs_scores else None
++    examples = build_examples(enc, recs, cond, sf, definition, args.seed, cfg["mask"]["keep_answer_tail"])
+ 
+     resp_tokens = sum(e["R"] for e in examples)
+-    print(f"[train] seed={args.seed} lr={lr:g} problems={len(examples)} response tokens={resp_tokens}")
++    loss_tokens = float(sum(e["w"].sum() for e in examples))
++    print(f"[train] {cond.name} ({cond.label}) seed={args.seed} lr={lr:g} definition={definition} "
++          f"problems={len(examples)} response tokens={resp_tokens} in loss={loss_tokens:.0f} ({loss_tokens / resp_tokens:.1%})")
+ 
+     model, _ = load_lm(mdir, dtype=dtype, device=device)
+     if tcfg["grad_ckpt"]:
+@@ -125,7 +181,7 @@ def main(argv=None) -> None:
+         torch.cuda.reset_peak_memory_stats()
+ 
+     def reset_acc():
+-        return {k: 0.0 for k in ("obj", "ce", "ent", "n_all", "gnorm")}
++        return {k: 0.0 for k in ("obj", "ce_sel", "n_sel", "ce_unsel", "n_unsel", "ent", "n_all", "gnorm")}
+ 
+     acc = reset_acc()
+     done = False
+@@ -135,21 +191,26 @@ def main(argv=None) -> None:
+             batch = [examples[i] for i in perm[s * gb : (s + 1) * gb]]
+             # Sort the problems of one step by length before cutting micro-batches: far less padding, same gradient (summed over micro-batches)
+             batch.sort(key=lambda e: len(e["ids"]))
+-            denom = float(sum(e["R"] for e in batch))
++            denom = float(sum(e["w"].sum() for e in batch))
+             step_tokens = 0
+             for m0 in range(0, len(batch), mb):
+                 micro = batch[m0 : m0 + mb]
+                 ids, attn = pad_right([e["ids"] for e in micro], enc.pad_id, device)
+                 bidx, tpos = response_positions([e["P"] for e in micro], [e["R"] for e in micro], device)
++                w = torch.from_numpy(np.concatenate([e["w"] for e in micro])).to(device)
+                 with autocast:
+                     hidden = bb(input_ids=ids, attention_mask=attn, use_cache=False).last_hidden_state
+                 lp, ent = response_logprobs(hidden, ids, bidx, tpos, W, with_entropy=True)
+-                loss = -lp.sum() / denom
++                loss = objective(lp, w, cond.loss, denom)
+                 loss.backward()
+                 with torch.no_grad():
+                     ce = -lp.detach()
++                    sel = w > 0
+                     acc["obj"] += float(loss.detach())
+-                    acc["ce"] += float(ce.sum())
++                    acc["ce_sel"] += float(ce[sel].sum())
++                    acc["n_sel"] += int(sel.sum())
++                    acc["ce_unsel"] += float(ce[~sel].sum())
++                    acc["n_unsel"] += int((~sel).sum())
+                     acc["ent"] += float(ent.sum())
+                     acc["n_all"] += int(ce.numel())
+                 step_tokens += int(attn.sum())
+@@ -166,7 +227,8 @@ def main(argv=None) -> None:
+                 row = {
+                     "step": step, "epoch": epoch, "lr": sched.get_last_lr()[0],
+                     "objective": acc["obj"] / k,
+-                    "ce": acc["ce"] / max(1, acc["n_all"]),
++                    "ce_selected": acc["ce_sel"] / max(1, acc["n_sel"]),
++                    "ce_unselected": acc["ce_unsel"] / acc["n_unsel"] if acc["n_unsel"] else None,
+                     "entropy": acc["ent"] / max(1, acc["n_all"]),
+                     "grad_norm": acc["gnorm"] / k,
+                     "tokens_per_s": seen_tokens / max(el, 1e-6),
+@@ -175,7 +237,7 @@ def main(argv=None) -> None:
+                 }
+                 log_f.write(json.dumps(row) + "\n")
+                 log_f.flush()
+-                print(f"[train] step {step}/{run_steps} obj={row['objective']:.4f} ce={row['ce']:.4f} "
++                print(f"[train] step {step}/{run_steps} obj={row['objective']:.4f} ce_sel={row['ce_selected']:.4f} "
+                       f"ent={row['entropy']:.3f} tok/s={row['tokens_per_s']:.0f} mem={row['peak_mem_gb']}")
+                 acc = reset_acc()
+             if step >= run_steps:
+@@ -188,15 +250,18 @@ def main(argv=None) -> None:
+ 
+     model.save_pretrained(str(out / "adapter"))
+     info = {
+-        "seed": args.seed, "lr": lr,
++        "cond": cond.name, "label": cond.label, "loss": cond.loss, "select": cond.select, "rho": cond.rho,
++        "mask_definition": definition, "seed": args.seed, "lr": lr,
+         "config_digest": config_digest(cfg), "config": {k: v for k, v in cfg.items() if not k.startswith("_")},
+-        "n_examples": len(examples), "response_tokens": resp_tokens,
++        "n_examples": len(examples), "response_tokens": resp_tokens, "loss_tokens": loss_tokens,
++        "loss_token_share": loss_tokens / resp_tokens,
+         "steps": step, "total_steps_planned": total_steps, "steps_per_epoch": steps_per_epoch,
+         "micro_batch": mb, "warmup_steps": warmup,
+         "params_total": total_params, "params_trainable": trainable,
+         "tokens_seen": seen_tokens, "train_seconds": train_seconds, "wall_seconds": timer.seconds(),
+         "tokens_per_s": seen_tokens / max(train_seconds, 1e-6),
+         "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if device.type == "cuda" else None,
++        "score_file_created": sf.meta.get("created") if sf else None,
+         "model_dir": str(mdir), "finished": runinfo.now(), "partial": run_steps < total_steps,
+         **runinfo.gpu_info(), "versions": runinfo.versions(), "fast_path": fast_path_status(),
+     }

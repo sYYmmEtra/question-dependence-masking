@@ -29,6 +29,7 @@ os.environ.setdefault("QD_CONFIG", str(ROOT / "configs" / "qwen35_0.8b_4090_teac
 
 from qdmask import data as qdata  # noqa: E402
 from qdmask.paths import runs_dir  # noqa: E402
+from qdmask.stats import half_up  # noqa: E402
 
 LIMITS = {"512": ("eval", "gsm8k_test"), "1024": ("eval_gsm8k1024", "gsm8k_test")}
 TASKS = {**LIMITS, "math": ("eval", "math500"), "small": ("eval", "smallmath")}
@@ -47,9 +48,9 @@ ROWS = [
     ("ent50entw", "   entropy top 40% of it x2"),
 ]
 PAIRS = [("qd10", "rand10"), ("qd20", "rand20"), ("qd50", "rand50"), ("qd80", "rand80"), ("ent10", "rand10"),
-         ("ent20", "rand20"), ("ent20", "qd20"), ("ent50", "qd50"), ("ent10", "sft"), ("ent20", "sft"), ("ent50", "sft"),
+         ("ent20", "rand20"), ("ent50", "rand50"), ("ent20", "qd20"), ("ent50", "qd50"), ("rand50", "sft"), ("ent10", "sft"), ("ent20", "sft"), ("ent50", "sft"),
          ("qdhard20", "qd20"), ("entqd20", "qd20"), ("qdkl20", "qd20"), ("qdhard20", "ent20"), ("entqd20", "ent20"),
-         ("qdkl20", "ent20"), ("qdw20", "sft"), ("qdw20", "entw20"), ("qdw20", "randw20"), ("ent50qdw", "sft"),
+         ("qdkl20", "ent20"), ("qdw20", "sft"), ("qdw30", "sft"), ("qdw50", "sft"), ("qdw20", "entw20"), ("qdw20", "randw20"), ("ent50qdw", "sft"),
          ("ent50qdw", "ent50")]
 COLUMNS = [("512", "GSM8K-512"), ("delta", "vs SFT"), ("1024", "GSM8K-1024"), ("pass8", "pass@8"), ("math", "MATH-500"),
            ("small", "SmallMath")]
@@ -102,6 +103,15 @@ def truncated(c: str, key: str) -> float:
     return 100 * np.mean([o[0]["finish"] == "length" for s in seeds(c) for o in outputs(c, s, *LIMITS[key])])
 
 
+def split_gain(c: str) -> tuple[float, float, float]:
+    """GSM8K change from 512 to 1,024 tokens, split into problems cut off at 512 and the others, in points; and the share of
+    the others (%) whose answer text changed. The 1,024 run generates every answer again, so these are not always identical."""
+    pairs = [(a[0], b[0]) for s in seeds(c) for a, b in zip(outputs(c, s, *LIMITS["512"]), outputs(c, s, *LIMITS["1024"]))]
+    gain = {cut: sum(int(b["correct"]) - int(a["correct"]) for a, b in pairs if (a["finish"] == "length") == cut) for cut in (True, False)}
+    other = [a["text"] != b["text"] for a, b in pairs if a["finish"] != "length"]
+    return 100 * gain[True] / len(pairs), 100 * gain[False] / len(pairs), 100 * float(np.mean(other))
+
+
 def check_reported(vals: dict[str, dict]) -> int:
     """Compare with the numbers printed in the report (one decimal)."""
     bad = cells = 0
@@ -122,7 +132,7 @@ def main() -> None:
     print("Mean of seeds 0 and 1, in %. trunc = GSM8K outputs cut off at the generation limit.\n")
     print(f"{'Condition':37s}" + "".join(f"{h:>11s}" for _, h in COLUMNS) + f"{'trunc-512':>11s}{'trunc-1024':>11s}")
     for c, name in ROWS:
-        cells = ["–" if k not in vals[c] else f"{vals[c][k]:+.1f}" if k == "delta" else f"{vals[c][k]:.1f}" for k, _ in COLUMNS]
+        cells = ["–" if k not in vals[c] else f"{vals[c][k]:+.1f}" if k == "delta" else half_up(vals[c][k]) for k, _ in COLUMNS]
         cells += ["–" if np.isnan(x) else f"{x:.1f}" for x in (truncated(c, "512"), truncated(c, "1024"))]
         print(f"{name:37s}" + "".join(f"{x:>11s}" for x in cells))
     print("\nPaired GSM8K differences in points (McNemar p / permutation p clustered by problem)")
@@ -132,6 +142,10 @@ def main() -> None:
             d = correct(a, k) - correct(b, k)
             out.append(f"{k}: {100 * d.mean():+5.1f} ({mcnemar(d):.3f} / {clustered(d):.3f})")
         print(f"{a:>9s} − {b:9s} " + "   ".join(out))
+    print("\nGSM8K change from 512 to 1,024 tokens: problems cut off at 512 / other problems (share of these with a new answer text)")
+    for c in ("sft", "qd10", "qd20", "rand20", "ent20"):
+        cut, rest, new = split_gain(c)
+        print(f"{c:>9s}  {cut:+.1f} / {rest:+.1f}  ({new:.0f}%)")
     if runs_dir().resolve() == (ROOT / "results" / "qwen35_4b").resolve():
         sys.exit(1 if check_reported(vals) else 0)
 

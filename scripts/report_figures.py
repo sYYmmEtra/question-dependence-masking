@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Figures of the report, computed from the per-problem outputs of seeds 0 and 1. Writes figures/*.pdf.
+"""Figures of the report, computed from the per-problem outputs and training logs of seeds 0 and 1. Writes figures/*.pdf.
 
     python scripts/report_figures.py                # the saved results in results/
     QD_RUNS=runs python scripts/report_figures.py   # your own runs
@@ -27,6 +27,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 from qdmask import data as qdata  # noqa: E402
 from qdmask.paths import runs_dir  # noqa: E402
+from report_training import mean_curves  # noqa: E402
 
 SEEDS = (0, 1)
 LIMITS = (("eval", "512"), ("eval_gsm8k1024", "1,024"))
@@ -185,7 +186,35 @@ def fig_weighting() -> None:
     save(fig, "weighting")
 
 
+def fig_training() -> None:
+    """Loss of the tokens in the loss, loss of the tokens left out, and entropy, against training steps (train_log.jsonl)."""
+    series = {"sft": ("Full SFT", INK2, (0, (5, 3))), "dft": ("DFT", "#8c8c8c", (0, (1, 1.2))), "ent": ("Entropy", C["ent"], "-"),
+              "rand": ("Random", C["rand"], "-"), "qd": ("QD (ours)", C["qd"], "-")}
+    panels = (("kept", "Training loss\n(tokens in the loss)", (0, 1.35)), ("out", "Loss of the tokens\nleft out", (0, 1.0)),
+              ("entropy", "Entropy of the predictions\n(all solution tokens)", (0, 0.5)))
+    fig, axes = plt.subplots(2, 3, figsize=(W, 3.3), sharex=True, sharey="col")
+    for row, rho in zip(axes, (20, 50)):
+        for ax, (key, title, ylim) in zip(row, panels):
+            for k, (_, color, ls) in series.items():
+                m = mean_curves(k if k in ("sft", "dft") else f"{k}{rho}")
+                if not np.isnan(m[key]).all():
+                    ax.plot(m["step"], m[key], color=color, lw=1.5 if ls == "-" else 1.2, ls=ls, zorder=3)
+            ax.set_ylim(*ylim)
+            ax.set_xlim(0, 312)
+            ax.set_xticks([0, 104, 208, 312])
+            if rho == 20:
+                ax.set_title(title)
+            else:
+                ax.set_xlabel("Training step")
+        row[0].set_ylabel(f"$\\rho={rho}\\%$", fontsize=9.5, color=INK)
+    h = [Line2D([], [], color=c, lw=1.5 if ls == "-" else 1.2, ls=ls, label=n) for n, c, ls in series.values()]
+    fig.legend(handles=h, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 0.98), handlelength=2.0)
+    fig.subplots_adjust(wspace=0.34, hspace=0.16)
+    save(fig, "training")
+
+
 if __name__ == "__main__":
     fig_budget()
     fig_diagnosis()
     fig_weighting()
+    fig_training()
